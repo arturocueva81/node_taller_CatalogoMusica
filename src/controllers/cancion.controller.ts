@@ -47,8 +47,11 @@ export const createCancion = async (req: Request, res: Response) => {
 
 export const updateCancion = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const { titulo, duracion, albumId } = req.body;
+    const { titulo, duracion, albumId } = req.body || {};
     try {
+        if (!titulo || !duracion || !albumId) {
+            return res.status(400).json({ error: "titulo, duracion y albumId son obligatorios" });
+        }
         const cancion = await prisma.cancion.update({
             where: { id: Number(id) },
             data: {
@@ -63,7 +66,6 @@ export const updateCancion = async (req: Request, res: Response) => {
         console.error(error);
         res.status(500).json({ error: "Error al actualizar la cancion " });
     }
-
 }
 
 export const deleteCancion = async (req: Request, res: Response) => {
